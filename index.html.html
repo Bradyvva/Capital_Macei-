@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Anúncios Discord</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+    body{min-height:100vh;background:linear-gradient(135deg,#07111f,#14284a,#090d16);color:white;padding:25px}
+    .container{max-width:1250px;margin:auto}
+    .header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+    .header h1{font-size:32px}
+    .header p{color:#b8c4dd;margin-top:6px}
+    .badge{background:#ffffff18;border:1px solid #ffffff25;padding:10px 15px;border-radius:30px;font-weight:bold}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+    .card{background:#0d1629dd;border:1px solid #ffffff1d;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0008}
+    .card h2{margin-bottom:16px}
+    .section{margin:22px 0 10px;color:#7fb1ff;text-transform:uppercase;font-size:13px;font-weight:bold;letter-spacing:1px}
+    label{display:block;margin:12px 0 6px;color:#d6e2ff;font-weight:bold;font-size:13px}
+    input,textarea{width:100%;background:#ffffff12;border:1px solid #ffffff24;color:white;border-radius:13px;padding:12px;outline:none}
+    textarea{min-height:125px;resize:vertical}
+    input:focus,textarea:focus{border-color:#5da2ff;box-shadow:0 0 0 4px #5da2ff22}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .buttons,.toolrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    button{border:0;border-radius:13px;padding:11px 14px;color:white;font-weight:bold;cursor:pointer}
+    button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+    .primary{background:linear-gradient(135deg,#168cff,#7c3cff)}
+    .secondary{background:#ffffff1d;border:1px solid #ffffff25}
+    .danger{background:linear-gradient(135deg,#ff355f,#a51f3f)}
+    .small{font-size:13px;padding:9px 11px}
+    .status{display:none;margin-top:15px;padding:12px;border-radius:12px;font-weight:bold;white-space:pre-wrap;font-size:13px}
+    .ok{display:block;background:#22c55e25;border:1px solid #22c55e55;color:#9cffbd}
+    .error{display:block;background:#ef444425;border:1px solid #ef444455;color:#ffb0b0}
+    .help{color:#aeb9d4;font-size:13px;margin-top:10px;line-height:1.45}
+    .image-item{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+    .emoji-picker{display:none;background:#070b14f2;border:1px solid #ffffff20;border-radius:15px;padding:10px;margin-top:10px}
+    .emoji-picker.open{display:block}
+    .emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;max-height:200px;overflow:auto;margin-top:8px}
+    .emoji-btn{height:40px;padding:0;font-size:20px;background:#ffffff18;border:1px solid #ffffff20}
+    .preview{background:#313338;border-left:5px solid #5da2ff;border-radius:16px;overflow:hidden}
+    .botline{display:flex;align-items:center;gap:10px;padding:15px 15px 0}
+    .avatar{width:42px;height:42px;border-radius:50%;background:#111827;object-fit:cover}
+    .botname{font-weight:bold}
+    .tag{font-size:10px;background:#5865f2;padding:2px 5px;border-radius:4px;margin-left:4px}
+    .mention{display:none;margin:12px 15px 0;background:#5865f244;color:#dbe7ff;padding:4px 7px;border-radius:5px;font-size:13px;font-weight:bold}
+    .embed{background:#2b2d31;margin:14px 15px 15px;border-radius:12px;padding:15px;border-left:4px solid #5da2ff}
+    .thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;float:right;margin-left:10px;display:none}
+    .etitle{font-size:18px;font-weight:bold;margin-bottom:8px}
+    .edesc{color:#d6d9df;line-height:1.55;white-space:pre-wrap}
+    .pimg{width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-top:12px;display:none}
+    .extra img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:12px}
+    .footer{color:#aeb4c4;font-size:12px;margin-top:12px}
+    .saved{display:grid;gap:8px;margin-top:10px}
+    .saveditem{background:#ffffff12;border:1px solid #ffffff1d;border-radius:12px;padding:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .saveditem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+    @media(max-width:900px){body{padding:15px}.grid,.row{grid-template-columns:1fr}.header{align-items:flex-start;flex-direction:column}.image-item{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Painel de Anúncios</h1>
+      <p>Crie anúncios com webhook, cargos, valores, imagens, vídeo em link, emojis e ditado.</p>
+    </div>
+    <div class="badge">Discord Webhook</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Configurar anúncio</h2>
+
+      <div class="section">Webhook</div>
+      <label>URL da Webhook</label>
+      <input id="webhookUrl" type="password" placeholder="Cole a URL da webhook do Discord">
+
+      <label>ID do cargo para mencionar</label>
+      <input id="roleId" placeholder="Pode ser ID puro ou <@&ID>. Aceita vários cargos.">
+
+      <div class="section">Bot</div>
+      <div class="row">
+        <div>
+          <label>Nome do bot</label>
+          <input id="botName" placeholder="Ex: Capital Maceió News">
+        </div>
+        <div>
+          <label>Avatar do bot por URL</label>
+          <input id="botAvatar" placeholder="https://.../avatar.png">
+        </div>
+      </div>
+
+      <div class="section">Conteúdo</div>
+      <label>Título</label>
+      <input id="title" placeholder="Ex: VIP Bronze disponível">
+
+      <div class="row">
+        <div>
+          <label>Valor / Preço</label>
+          <input id="priceValue" placeholder="Ex: R$ 200,00">
+        </div>
+        <div>
+          <label>Valor Promocional</label>
+          <input id="promoValue" placeholder="Ex: R$ 150,00">
+        </div>
+      </div>
+
+      <label>Quantidade / Vagas</label>
+      <input id="quantityValue" placeholder="Ex: 20 vagas">
+
+      <label>Descrição</label>
+      <div class="toolrow">
+        <button class="secondary small" id="voiceButton" onclick="toggleVoice()">🎙️ Iniciar ditado</button>
+        <button class="secondary small" onclick="toggleEmoji()">😀 Figurinhas</button>
+        <button class="secondary small" onclick="insertText('\\n')">↵ Linha</button>
+        <button class="secondary small" onclick="insertText('\\n• ')">• Lista</button>
+        <button class="primary small" onclick="formatText()">✨ Organizar texto</button>
+        <span id="voiceStatus" class="help">Microfone desligado</span>
+      </div>
+
+      <div id="emojiPicker" class="emoji-picker">
+        <input id="emojiSearch" placeholder="Pesquisar: fogo, vip, festa, coração..." oninput="renderEmojis()">
+        <div id="emojiGrid" class="emoji-grid"></div>
+      </div>
+
+      <textarea id="description" placeholder="Digite ou fale a descrição aqui..."></textarea>
+
+      <div class="section">Imagens</div>
+      <div id="imageList"></div>
+      <button class="secondary small" onclick="addImage()">➕ Adicionar imagem</button>
+      <p class="help">Pode adicionar até 10 imagens. Use link direto de imagem.</p>
+
+      <div class="section">Vídeo</div>
+      <label>Vídeo por URL</label>
+      <input id="videoUrl" placeholder="Link do vídeo ou YouTube. Será enviado como link, sem bugar a webhook.">
+
+      <div class="row">
+        <div>
+          <label>Miniatura por URL</label>
+          <input id="thumbUrl" placeholder="https://.../logo.png">
+        </div>
+        <div>
+          <label>Cor da lateral</label>
+          <input id="embedColor" type="color" value="#5da2ff">
+        </div>
+      </div>
+
+      <label>Rodapé</label>
+      <input id="footerText" placeholder="Ex: Capital Maceió RP">
+
+      <div class="buttons">
+        <button class="secondary" onclick="updatePreview()">Atualizar prévia</button>
+        <button class="primary" onclick="sendWebhook()">Enviar anúncio</button>
+        <button class="secondary" onclick="saveTemplate()">Salvar modelo</button>
+        <button class="danger" onclick="clearForm()">Limpar</button>
+      </div>
+
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Prévia</h2>
+      <div class="preview">
+        <div class="botline">
+          <img id="previewAvatar" class="avatar">
+          <div><span id="previewBotName" class="botname">Nome do Bot</span><span class="tag">BOT</span></div>
+        </div>
+        <div id="previewMention" class="mention"></div>
+        <div id="previewEmbed" class="embed">
+          <img id="previewThumb" class="thumb">
+          <div id="previewTitle" class="etitle">Título do anúncio</div>
+          <div id="previewDescription" class="edesc">Sua descrição aparecerá aqui.</div>
+          <img id="previewImage" class="pimg">
+          <div id="previewExtraImages" class="extra"></div>
+          <div id="previewVideoLink" class="footer"></div>
+          <div id="previewFooter" class="footer"></div>
+        </div>
+      </div>
+
+      <div class="section">Modelos salvos</div>
+      <div id="savedList" class="saved"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let recognition = null;
+let isListening = false;
+
+const emojis = [
+ ['🔥','fogo destaque'],['📢','anuncio aviso'],['🚀','foguete lançamento'],['🎉','festa'],['💎','diamante vip'],
+ ['👑','coroa vip'],['✅','confirmado'],['⚠️','atenção'],['🚨','alerta'],['💰','valor dinheiro'],
+ ['📦','quantidade caixa'],['🎁','presente'],['🎮','game jogo'],['🏙️','cidade rp'],['🚗','carro'],
+ ['🏍️','moto'],['🚁','helicoptero'],['❤️','coração'],['💙','azul'],['💜','roxo'],
+ ['✨','brilho'],['⚡','energia'],['🎯','alvo'],['📌','fixado'],['⏰','hora']
+];
+
+const defaultAvatar = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">
+<rect width="120" height="120" rx="60" fill="#111827"/>
+<text x="50%" y="56%" text-anchor="middle" fill="#5da2ff" font-size="42" font-family="Arial" font-weight="700">RP</text>
+</svg>`);
+
+function $(id){ return document.getElementById(id); }
+function val(id){ return $(id).value.trim(); }
+
+function setStatus(msg,type){
+  $('status').textContent = msg;
+  $('status').className = 'status ' + type;
+}
+
+function escapeHtml(t){
+  return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#039;");
+}
+
+function getRoleIds(){
+  return val('roleId').match(/\d{15,25}/g) || [];
+}
+
+function getImages(){
+  return Array.from(document.querySelectorAll('.image-url')).map(i=>i.value.trim()).filter(Boolean).slice(0,10);
+}
+
+function addImage(value=''){
+  const list = $('imageList');
+  if(list.querySelectorAll('.image-url').length >= 10){
+    setStatus('Limite de 10 imagens por anúncio.','error');
+    return;
+  }
+  const div = document.createElement('div');
+  div.className = 'image-item';
+  div.innerHTML = `<input class="image-url" placeholder="Link da imagem" value="${escapeHtml(value)}" oninput="updatePreview()">
+                   <button class="danger small" onclick="this.parentElement.remove(); updatePreview()">Remover</button>`;
+  list.appendChild(div);
+  updatePreview();
+}
+
+function finalDescription(){
+  const parts = [];
+  const desc = val('description');
+  const price = val('priceValue');
+  const promo = val('promoValue');
+  const qty = val('quantityValue');
+
+  if(desc) parts.push(desc);
+
+  const info = [];
+  if(price) info.push('💰 **Valor:** ' + price);
+  if(promo) info.push('🔥 **Valor promocional:** ' + promo);
+  if(qty) info.push('📦 **Quantidade/Vagas:** ' + qty);
+
+  if(info.length) {
+    parts.push('━━━━━━━━━━━━\n' + info.join('\n') + '\n━━━━━━━━━━━━');
+  }
+
+  return parts.join('\n\n');
+}
+
+function insertText(text){
+  const area = $('description');
+  const start = area.selectionStart;
+  const end = area.selectionEnd;
+  area.value = area.value.substring(0,start) + text + area.value.substring(end);
+  area.focus();
+  area.selectionStart = area.selectionEnd = start + text.length;
+  updatePreview();
+}
+
+function formatText(){
+  let text = val('description');
+  if(!text){ setStatus('Digite algo na descrição antes de organizar.','error'); return; }
+  text = text.replace(/[ \\t]+/g,' ').replace(/ *([,.!?;:]) */g,'$1 ').trim();
+  const lines = text.split(/(?<=[.!?])\\s+|;\\s+/).map(x=>x.trim()).filter(Boolean);
+  $('description').value = lines.map(x => '📢 ' + (/[.!?]$/.test(x) ? x : x + '.')).join('\\n\\n');
+  updatePreview();
+  setStatus('Texto organizado.','ok');
+}
+
+function toggleEmoji(){
+  $('emojiPicker').classList.toggle('open');
+  renderEmojis();
+}
+
+function renderEmojis(){
+  const q = val('emojiSearch').toLowerCase();
+  $('emojiGrid').innerHTML = emojis
+    .filter(e => !q || e[1].includes(q) || e[0].includes(q))
+    .map(e => `<button class="emoji-btn" onclick="insertText('${e[0]} ')">${e[0]}</button>`)
+    .join('');
+}
+
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ setStatus('Seu navegador não suporta ditado. Use Google Chrome ou Edge.','error'); return; }
+
+  if(!recognition){
+    recognition = new SR();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = function(event){
+      let finalText = '';
+      let interim = '';
+      for(let i=event.resultIndex;i<event.results.length;i++){
+        const txt = event.results[i][0].transcript;
+        if(event.results[i].isFinal) finalText += txt + ' ';
+        else interim += txt;
+      }
+      if(finalText){
+        $('description').value = (val('description') ? val('description') + ' ' : '') + finalText.trim();
+        updatePreview();
+      }
+      $('voiceStatus').textContent = interim ? 'Ouvindo: ' + interim : 'Ouvindo...';
+    };
+
+    recognition.onerror = function(){
+      isListening = false;
+      $('voiceButton').textContent = '🎙️ Iniciar ditado';
+      $('voiceStatus').textContent = 'Microfone desligado';
+      setStatus('Erro no microfone. Verifique a permissão.','error');
+    };
+
+    recognition.onend = function(){
+      if(isListening) recognition.start();
+    };
+  }
+
+  if(!isListening){
+    recognition.start();
+    isListening = true;
+    $('voiceButton').textContent = '⏹️ Parar ditado';
+    $('voiceStatus').textContent = 'Ouvindo...';
+  }else{
+    recognition.stop();
+    isListening = false;
+    $('voiceButton').textContent = '🎙️ Iniciar ditado';
+    $('voiceStatus').textContent = 'Microfone desligado';
+  }
+}
+
+function updatePreview(){
+  const roles = getRoleIds();
+  const images = getImages();
+
+  $('previewBotName').textContent = val('botName') || 'Nome do Bot';
+  $('previewAvatar').src = val('botAvatar') || defaultAvatar;
+  $('previewTitle').textContent = val('title') || 'Título do anúncio';
+  $('previewDescription').textContent = finalDescription() || 'Sua descrição aparecerá aqui.';
+  $('previewEmbed').style.borderLeftColor = val('embedColor') || '#5da2ff';
+  $('previewFooter').textContent = val('footerText');
+
+  $('previewMention').textContent = roles.length ? roles.map(id=>'@cargo '+id).join(' ') : '';
+  $('previewMention').style.display = roles.length ? 'inline-block' : 'none';
+
+  $('previewThumb').src = val('thumbUrl');
+  $('previewThumb').style.display = val('thumbUrl') ? 'block' : 'none';
+
+  $('previewImage').src = images[0] || '';
+  $('previewImage').style.display = images[0] ? 'block' : 'none';
+
+  $('previewExtraImages').innerHTML = images.slice(1).map(url => `<img src="${escapeHtml(url)}">`).join('');
+  $('previewVideoLink').textContent = val('videoUrl') ? 'Vídeo/link será enviado: ' + val('videoUrl') : '';
+}
+
+function hexToDecimal(hex){
+  return parseInt(hex.replace('#',''),16);
+}
+
+async function sendWebhook(){
+  updatePreview();
+
+  const webhookUrl = val('webhookUrl');
+  const roles = getRoleIds();
+  const images = getImages();
+  const desc = finalDescription();
+
+  if(!webhookUrl){ setStatus('Cole a URL da webhook.','error'); return; }
+  if(!val('title') && !desc && !images.length && !val('videoUrl')){
+    setStatus('Preencha título, descrição, imagem ou vídeo.','error'); return;
+  }
+
+  const embeds = [];
+  if(images.length){
+    images.forEach((url,index)=>{
+      embeds.push({
+        title: index === 0 ? (val('title') || undefined) : undefined,
+        description: index === 0 ? (desc || undefined) : undefined,
+        color: hexToDecimal(val('embedColor') || '#5da2ff'),
+        image: { url: url },
+        thumbnail: index === 0 && val('thumbUrl') ? { url: val('thumbUrl') } : undefined,
+        footer: index === 0 && val('footerText') ? { text: val('footerText') } : undefined,
+        timestamp: index === 0 ? new Date().toISOString() : undefined
+      });
+    });
+  }else{
+    embeds.push({
+      title: val('title') || undefined,
+      description: desc || undefined,
+      color: hexToDecimal(val('embedColor') || '#5da2ff'),
+      thumbnail: val('thumbUrl') ? { url: val('thumbUrl') } : undefined,
+      footer: val('footerText') ? { text: val('footerText') } : undefined,
+      timestamp: new Date().toISOString()
+    });
+  }
+
+  const content = [];
+  if(roles.length) content.push(roles.map(id=>`<@&${id}>`).join(' '));
+  if(val('videoUrl')) content.push(val('videoUrl'));
+
+  const payload = {
+    content: content.join('\\n') || undefined,
+    username: val('botName') || undefined,
+    avatar_url: val('botAvatar') || undefined,
+    allowed_mentions: roles.length ? { parse: [], roles: roles } : { parse: [] },
+    embeds: embeds.slice(0,10)
+  };
+
+  try{
+    const res = await fetch(webhookUrl,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+
+    if(res.ok){
+      setStatus('Anúncio enviado com sucesso!','ok');
+    }else{
+      const txt = await res.text();
+      setStatus('Erro ao enviar.\\nCódigo: '+res.status+'\\nDetalhe: '+txt,'error');
+    }
+  }catch(e){
+    setStatus('Erro no envio. Abra esse HTML por um servidor local/hospedagem se o navegador bloquear.\\nDetalhe: '+e.message,'error');
+  }
+}
+
+function saveTemplate(){
+  const data = {
+    webhookUrl:val('webhookUrl'), roleId:val('roleId'), botName:val('botName'), botAvatar:val('botAvatar'),
+    title:val('title'), priceValue:val('priceValue'), promoValue:val('promoValue'), quantityValue:val('quantityValue'), description:val('description'),
+    images:getImages(), videoUrl:val('videoUrl'), thumbUrl:val('thumbUrl'), embedColor:val('embedColor'), footerText:val('footerText')
+  };
+  const list = JSON.parse(localStorage.getItem('models_ok') || '[]');
+  list.unshift({id:Date.now(),title:data.title||'Modelo sem título',data});
+  localStorage.setItem('models_ok',JSON.stringify(list.slice(0,8)));
+  renderSaved();
+  setStatus('Modelo salvo.','ok');
+}
+
+function loadTemplate(id){
+  const list = JSON.parse(localStorage.getItem('models_ok') || '[]');
+  const item = list.find(x=>x.id===id);
+  if(!item) return;
+  const d = item.data;
+  ['webhookUrl','roleId','botName','botAvatar','title','priceValue','promoValue','quantityValue','description','videoUrl','thumbUrl','embedColor','footerText'].forEach(k=>{
+    $(k).value = d[k] || (k==='embedColor' ? '#5da2ff' : '');
+  });
+  $('imageList').innerHTML = '';
+  (d.images && d.images.length ? d.images : ['']).forEach(addImage);
+  updatePreview();
+}
+
+function deleteTemplate(id){
+  const list = JSON.parse(localStorage.getItem('models_ok') || '[]').filter(x=>x.id!==id);
+  localStorage.setItem('models_ok',JSON.stringify(list));
+  renderSaved();
+}
+
+function renderSaved(){
+  const list = JSON.parse(localStorage.getItem('models_ok') || '[]');
+  $('savedList').innerHTML = list.length ? list.map(x=>`
+    <div class="saveditem">
+      <span>${escapeHtml(x.title)}</span>
+      <div>
+        <button class="primary small" onclick="loadTemplate(${x.id})">Usar</button>
+        <button class="danger small" onclick="deleteTemplate(${x.id})">X</button>
+      </div>
+    </div>`).join('') : '<p class="help">Nenhum modelo salvo.</p>';
+}
+
+function clearForm(){
+  ['webhookUrl','roleId','botName','botAvatar','title','priceValue','promoValue','quantityValue','description','videoUrl','thumbUrl','footerText'].forEach(id=>$(id).value='');
+  $('embedColor').value = '#5da2ff';
+  $('imageList').innerHTML = '';
+  addImage();
+  updatePreview();
+  setStatus('Campos limpos.','ok');
+}
+
+['webhookUrl','roleId','botName','botAvatar','title','priceValue','promoValue','quantityValue','description','videoUrl','thumbUrl','embedColor','footerText'].forEach(id=>{
+  $(id).addEventListener('input',updatePreview);
+});
+
+addImage();
+renderSaved();
+renderEmojis();
+updatePreview();
+</script>
+</body>
+</html>
